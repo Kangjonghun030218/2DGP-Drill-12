@@ -58,6 +58,7 @@ class Zombie:
     def update(self):
         self.frame = (self.frame + FRAMES_PER_ACTION * ACTION_PER_TIME * game_framework.frame_time) % FRAMES_PER_ACTION
         # fill here
+        self.bt.run()
 
 
     def draw(self):
@@ -79,27 +80,44 @@ class Zombie:
         if group == 'zombie:ball':
             self.ball_count += 1
 
-
+    #behavir tree의 모든 노드들은 3개중에 하나의 값을 리턴해줘야 한다.
     def set_target_location(self, x=None, y=None):
         # 여기를 채우시오.
+        #목적지를 정하는 함수
+        if x is None or y is None:
+            raise ValueError('목적지의 좌표가 주어지지 않았습니다.')
+        self.tx,self.ty=x,y
+        return BehaviorTree.SUCCESS #목적지 좌표 설명 임무 완료
         pass
 
 
 
     def distance_less_than(self, x1, y1, x2, y2, r):
         # 여기를 채우시오.
+        distance2=(x1-x2)**2+(y1-y2)**2
+        return distance2<(PIXEL_PER_METER*r)**2
         pass
 
 
 
     def move_little_to(self, tx, ty):
         # 여기를 채우시오.
+        # 세타 = 탄젠트 역함수 (ty-y/tx-x)
+        self.dir = math.atan2(ty- self.y, tx - self.x)
+        distance = game_framework.frame_time * RUN_SPEED_PPS
+        self.x += distance * math.cos(self.dir)
+        self.y += distance * math.sin(self.dir)
         pass
 
 
-
+    #0.5 정도 오차범위 까지 갔다면 갔다고 인정을 할 것임을 알림. ////r=0.5
     def move_to(self, r=0.5):
-        # 여기를 채우시오.
+        self.move_little_to(self.tx, self.ty)
+        #좀비가 목적지에 도착했는지 검사
+        if self.distance_less_than(self.tx,self.ty,self.x,self.y,r):
+            return BehaviorTree.SUCCESS #목적지 도착완료
+        else:
+            return BehaviorTree.RUNNING #아직 가는 중
         pass
 
 
@@ -126,6 +144,10 @@ class Zombie:
 
     def build_behavior_tree(self):
         # 여기를 채우시오.
+        a1=Action("목적지 설정", self.set_target_location,700,700)
+        a2=Action("목적지로 이동",self.move_to)
+        root=move_to_target_location=Sequence('지정된 목적지로 이동',a1,a2)
+        self.bt=BehaviorTree(root)
         pass
 
 
