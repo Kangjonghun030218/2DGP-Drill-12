@@ -119,11 +119,22 @@ class Zombie:
         pass
 
     def move_little_to_reverse(self, tx, ty):
-        self.dir = -math.atan2(ty - self.y, tx - self.x)
+        self.dir = math.atan2(self.y - ty, self.x - tx)
         distance = game_framework.frame_time * RUN_SPEED_PPS
         self.x += distance * math.cos(self.dir)
         self.y += distance * math.sin(self.dir)
 
+    def is_ball_count_less_than_boy(self):
+        if self.ball_count < common.boy.ball_count:
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.FAIL
+
+    def is_ball_count_more_than_boy(self):
+        if self.ball_count >= common.boy.ball_count:
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.FAIL
 
     #0.5 정도 오차범위 까지 갔다면 갔다고 인정을 할 것임을 알림. ////r=0.5
     def move_to(self, r=0.5):
@@ -185,47 +196,26 @@ class Zombie:
         return BehaviorTree.SUCCESS
         pass
 
-
-
     def build_behavior_tree(self):
-        # 여기를 채우시오.
-        a1=Action("목적지 설정", self.set_target_location,700,700)
-        a2=Action("목적지로 이동",self.move_to)
-
-
-        root=move_to_target_location=Sequence('지정된 목적지로 이동',a1,a2)
-        a3=Action("랜덤 위치 설정, ",self.set_random_location)
-        wander=Sequence('랜덤 위치로 이동',a3,a2)
-
-        c1=Condition('소년이 근처에 있는가', self.if_boy_nearby,7)
-        a4=Action('소년 추적',self.move_to_boy)
-        chase_boy_if_nearby=Sequence('소년이 근처에 있으면 추적,',c1,a4)
-
-        #추적 및 방황 선택(개편함)
-        chase_or_wander=Selector('추적 아니면 배회', chase_boy_if_nearby,wander)
-
-
-        #순찰
-        a5=Action('다음 순찰 위치 휙득',self.get_patrol_location)
-        patrol=Sequence('순찰',a5,a2)
-
-        a6=Action('도망',self.move_to_boy_reverse)
-        runout=Sequence('도망가기',c1,a6)
+        a1 = Action("목적지 설정", self.set_target_location)
+        a2 = Action("목적지로 이동", self.move_to)
+        a3 = Action('랜덤 위치 설정', self.set_random_location)
+        a5 = Action('다음 순찰 위치 획득', self.get_patrol_location)
+        wander = Sequence('랜덤 위치로 이동', a3, a2)
 
 
 
-        chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
+        c1 = Condition('소년이 근처에 있는가', self.if_boy_nearby, 7)
+        c_weak = Condition('좀비 공이 더 적은가', self.is_ball_count_less_than_boy)
+        c_strong = Condition('좀비 공이 더 많은가(같거나)', self.is_ball_count_more_than_boy)
 
-        if self.ball_count>common.boy.ball_count:
-            root=chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
-        elif self.ball_count<common.boy.ball_count:
-            root=chase_or_runout=Selector('순찰 아니면 도망',runout,patrol)
+        a6 = Action('도망', self.move_to_boy_reverse)
+        runout = Sequence('도망가기', c1, c_weak, a6)
 
+        a4 = Action('소년 추적', self.move_to_boy)
+        chase = Sequence('소년 추적', c1, c_strong, a4)
 
-
-
-
-        self.bt=BehaviorTree(root)
-        pass
+        root = Selector('생존 전략', runout, chase, wander)
+        self.bt = BehaviorTree(root)
 
 
