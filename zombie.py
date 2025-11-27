@@ -1,5 +1,5 @@
 from pico2d import *
-
+import common
 import random
 import math
 import game_framework
@@ -72,6 +72,7 @@ class Zombie:
 
 
         draw_rectangle(*self.get_bb())
+        draw_circle(self.x,self.y,int(PIXEL_PER_METER*7),255,255,0)#추적범위 표시
 
     def handle_event(self, event):
         pass
@@ -132,12 +133,24 @@ class Zombie:
 
 
     def if_boy_nearby(self, distance):
-        # 여기를 채우시오.
+        if self.distance_less_than(self.x,self.y, common.boy.x,common.boy.y,distance):
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.FAIL
+
         pass
 
 
     def move_to_boy(self, r=0.5):
         # 여기를 채우시오.
+        self.state='Walk'
+        #소년쪽으로 살짝이동
+        self.move_little_to(common.boy.x, common.boy.y)
+
+        if self.distance_less_than(self.x,self.y,common.boy.x,common.boy.y,r):
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.FAIL
         pass
 
 
@@ -154,7 +167,14 @@ class Zombie:
 
         root=move_to_target_location=Sequence('지정된 목적지로 이동',a1,a2)
         a3=Action("랜덤 위치 설정, ",self.set_random_location)
-        root=wander=Sequence('랜덤 위치로 이동',a3,a2)
+        wander=Sequence('랜덤 위치로 이동',a3,a2)
+
+        c1=Condition('소년이 근처에 있는가', self.if_boy_nearby,7)
+        a4=Action('소년 추적',self.move_to_boy)
+        chase_boy_if_nearby=Sequence('소년이 근처에 있으면 추적,',c1,a4)
+
+        #추적 및 방황 선택(개편함)
+        root=chase_or_wander=Selector('추적 아니면 배회', chase_boy_if_nearby,wander)
         self.bt=BehaviorTree(root)
         pass
 
