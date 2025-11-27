@@ -150,14 +150,14 @@ class Zombie:
 
     def move_to_boy(self, r=0.5):
         # 여기를 채우시오.
-        self.state='Walk'
-        #소년쪽으로 살짝이동
+        self.state = 'Walk'
+        # 소년 쪽으로 살짝 이동
         self.move_little_to(common.boy.x, common.boy.y)
 
-        if self.distance_less_than(self.x,self.y,common.boy.x,common.boy.y,r):
+        if self.distance_less_than(self.x, self.y, common.boy.x, common.boy.y, r):
             return BehaviorTree.SUCCESS
         else:
-            return BehaviorTree.FAIL
+            return BehaviorTree.RUNNING
         pass
 
 
@@ -165,6 +165,7 @@ class Zombie:
         # 여기를 채우시오.
         self.tx, self.ty=self.patrol_points[self.loc_no]
         self.loc_no=(self.loc_no+1)%len(self.patrol_points)
+        return BehaviorTree.SUCCESS
         pass
 
 
@@ -188,7 +189,10 @@ class Zombie:
 
         #순찰
         a5=Action('다음 순찰 위치 휙득',self.get_patrol_location)
-        root=patrol=Sequence('순찰',a5,a2)
+        patrol=Sequence('순찰',a5,a2)
+
+
+        root=chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
         self.bt=BehaviorTree(root)
         pass
 
