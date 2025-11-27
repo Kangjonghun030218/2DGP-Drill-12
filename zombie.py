@@ -112,6 +112,7 @@ class Zombie:
 
     #0.5 정도 오차범위 까지 갔다면 갔다고 인정을 할 것임을 알림. ////r=0.5
     def move_to(self, r=0.5):
+        self.state='Walk'
         self.move_little_to(self.tx, self.ty)
         #좀비가 목적지에 도착했는지 검사
         if self.distance_less_than(self.tx,self.ty,self.x,self.y,r):
@@ -124,6 +125,9 @@ class Zombie:
 
     def set_random_location(self):
         # 여기를 채우시오.
+        self.tx,self.ty=random.randint(100,1000),random.randint(100,1000)
+        return BehaviorTree.SUCCESS
+
         pass
 
 
@@ -146,7 +150,11 @@ class Zombie:
         # 여기를 채우시오.
         a1=Action("목적지 설정", self.set_target_location,700,700)
         a2=Action("목적지로 이동",self.move_to)
+
+
         root=move_to_target_location=Sequence('지정된 목적지로 이동',a1,a2)
+        a3=Action("랜덤 위치 설정, ",self.set_random_location)
+        root=wander=Sequence('랜덤 위치로 이동',a3,a2)
         self.bt=BehaviorTree(root)
         pass
 
