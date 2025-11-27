@@ -43,6 +43,7 @@ class Zombie:
         self.frame = random.randint(0, 9)
         self.state = 'Idle'
         self.ball_count = 0
+        self.a=0
 
 
         self.tx, self.ty = 1000, 1000
@@ -117,6 +118,12 @@ class Zombie:
         self.y += distance * math.sin(self.dir)
         pass
 
+    def move_little_to_reverse(self, tx, ty):
+        self.dir = -math.atan2(ty - self.y, tx - self.x)
+        distance = game_framework.frame_time * RUN_SPEED_PPS
+        self.x += distance * math.cos(self.dir)
+        self.y += distance * math.sin(self.dir)
+
 
     #0.5 정도 오차범위 까지 갔다면 갔다고 인정을 할 것임을 알림. ////r=0.5
     def move_to(self, r=0.5):
@@ -160,6 +167,16 @@ class Zombie:
             return BehaviorTree.RUNNING
         pass
 
+    def move_to_boy_reverse(self, r=0.5):
+        self.state = 'Walk'
+        # 소년 쪽으로 살짝 이동
+        self.move_little_to_reverse(common.boy.x, common.boy.y)
+
+        if self.distance_less_than(self.x, self.y, common.boy.x, common.boy.y, r):
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.RUNNING
+
 
     def get_patrol_location(self): #다음 순찰 위치 휙득
         # 여기를 채우시오.
@@ -192,13 +209,17 @@ class Zombie:
         a5=Action('다음 순찰 위치 휙득',self.get_patrol_location)
         patrol=Sequence('순찰',a5,a2)
 
+        a6=Action('도망',self.move_to_boy_reverse)
+        runout=Sequence('도망가기',c1,a6)
+
 
 
         chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
 
         if self.ball_count>common.boy.ball_count:
             root=chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
-
+        elif self.ball_count<common.boy.ball_count:
+            root=chase_or_runout=Selector('순찰 아니면 도망',runout,patrol)
 
 
 
