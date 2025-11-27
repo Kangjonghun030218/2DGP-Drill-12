@@ -203,8 +203,7 @@ class Zombie:
         a5 = Action('다음 순찰 위치 획득', self.get_patrol_location)
         wander = Sequence('랜덤 위치로 이동', a3, a2)
 
-
-
+#
         c1 = Condition('소년이 근처에 있는가', self.if_boy_nearby, 7)
         c_weak = Condition('좀비 공이 더 적은가', self.is_ball_count_less_than_boy)
         c_strong = Condition('좀비 공이 더 많은가(같거나)', self.is_ball_count_more_than_boy)
