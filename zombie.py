@@ -191,8 +191,11 @@ class Zombie:
         a5=Action('다음 순찰 위치 휙득',self.get_patrol_location)
         patrol=Sequence('순찰',a5,a2)
 
+        #
+        chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
 
-        root=chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
+
+
         self.bt=BehaviorTree(root)
         pass
 
