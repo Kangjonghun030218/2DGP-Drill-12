@@ -173,9 +173,9 @@ class Zombie:
         self.move_little_to_reverse(common.boy.x, common.boy.y)
 
         if self.distance_less_than(self.x, self.y, common.boy.x, common.boy.y, r):
-            return BehaviorTree.SUCCESS
-        else:
             return BehaviorTree.RUNNING
+        else:
+            return BehaviorTree.SUCCESS
 
 
     def get_patrol_location(self): #다음 순찰 위치 휙득
@@ -220,6 +220,7 @@ class Zombie:
             root=chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
         elif self.ball_count<common.boy.ball_count:
             root=chase_or_runout=Selector('순찰 아니면 도망',runout,patrol)
+
 
 
 
