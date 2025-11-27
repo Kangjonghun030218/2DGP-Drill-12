@@ -47,8 +47,15 @@ class Zombie:
 
         self.tx, self.ty = 1000, 1000
         # 여기를 채우시오.
+        self.patrol_points = [(43, 274), (1118, 274), (1050, 494), (575, 804), (235, 991), (575, 804), (1050, 494),
+        (1118, 274)]
+        self.loc_no = 0
 
         self.build_behavior_tree()
+
+
+    def get_bb(self):
+        return self.x - 50, self.y - 50, self.x + 50, self.y + 50
 
 
     def get_bb(self):
@@ -154,8 +161,10 @@ class Zombie:
         pass
 
 
-    def get_patrol_location(self):
+    def get_patrol_location(self): #다음 순찰 위치 휙득
         # 여기를 채우시오.
+        self.tx, self.ty=self.patrol_points[self.loc_no]
+        self.loc_no=(self.loc_no+1)%len(self.patrol_points)
         pass
 
 
@@ -174,7 +183,12 @@ class Zombie:
         chase_boy_if_nearby=Sequence('소년이 근처에 있으면 추적,',c1,a4)
 
         #추적 및 방황 선택(개편함)
-        root=chase_or_wander=Selector('추적 아니면 배회', chase_boy_if_nearby,wander)
+        chase_or_wander=Selector('추적 아니면 배회', chase_boy_if_nearby,wander)
+
+
+        #순찰
+        a5=Action('다음 순찰 위치 휙득',self.get_patrol_location)
+        root=patrol=Sequence('순찰',a5,a2)
         self.bt=BehaviorTree(root)
         pass
 
