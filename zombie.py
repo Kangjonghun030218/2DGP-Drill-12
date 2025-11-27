@@ -123,13 +123,13 @@ class Zombie:
         distance = game_framework.frame_time * RUN_SPEED_PPS
         self.x += distance * math.cos(self.dir)
         self.y += distance * math.sin(self.dir)
-
+#
     def is_ball_count_less_than_boy(self):
         if self.ball_count < common.boy.ball_count:
             return BehaviorTree.SUCCESS
         else:
             return BehaviorTree.FAIL
-
+#
     def is_ball_count_more_than_boy(self):
         if self.ball_count >= common.boy.ball_count:
             return BehaviorTree.SUCCESS
