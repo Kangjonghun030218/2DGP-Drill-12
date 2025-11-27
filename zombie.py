@@ -169,6 +169,7 @@ class Zombie:
         pass
 
 
+
     def build_behavior_tree(self):
         # 여기를 채우시오.
         a1=Action("목적지 설정", self.set_target_location,700,700)
@@ -191,8 +192,14 @@ class Zombie:
         a5=Action('다음 순찰 위치 휙득',self.get_patrol_location)
         patrol=Sequence('순찰',a5,a2)
 
-        #
+
+
         chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
+
+        if self.ball_count>common.boy.ball_count:
+            root=chase_or_patrol=Selector('순찰 아니면 추적', chase_boy_if_nearby,patrol)
+
+
 
 
 
